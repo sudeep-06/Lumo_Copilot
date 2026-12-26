@@ -10,7 +10,6 @@
 [![License](https://img.shields.io/badge/License-MIT-green)](LICENSE)
 
 
-
 https://github.com/user-attachments/assets/1e6e317b-2966-4ff3-ab84-be00f0b213c2
 
 
@@ -21,7 +20,6 @@ https://github.com/user-attachments/assets/1e6e317b-2966-4ff3-ab84-be00f0b213c2
 <p align="center">
   <video src="docs/lumo_showcase.mp4" controls autoplay loop muted playsinline width="100%"></video>
 </p>
-<p align="center"><sub><a href="docs/lumo_showcase.mp4">Watch the 12-second showcase (1080p · 60fps)</a></sub></p>
 
 The interface uses a Framer Motion–inspired Apple/Meta design system: a dedicated landing page with a **How it works** walkthrough, smooth transitions, shimmer loading skeletons, zero layout shift (CLS), dark/light mode toggle, toast notifications, and clear inline form validation.
 
