@@ -31,6 +31,7 @@ st.set_page_config(
 DEMO_DIR = Path(__file__).resolve().parent / "demo_data"
 DEMO_ORDERS_CSV = DEMO_DIR / "demo_orders.csv"
 DEMO_TICKETS_JSON = DEMO_DIR / "demo_tickets.json"
+SHOWCASE_VIDEO = Path(__file__).resolve().parent / "docs" / "lumo_showcase.mp4"
 
 
 # ------------------------------------------------------------- cached init ---
@@ -682,6 +683,18 @@ def inject_theme_css(theme: str) -> None:
             padding: 1.35rem !important;
         }}
 
+        div[data-testid="stVideo"] {{
+            border-radius: 24px !important;
+            overflow: hidden !important;
+            border: 1px solid var(--lumo-border) !important;
+            box-shadow: var(--lumo-shadow) !important;
+            background: var(--lumo-surface-solid) !important;
+        }}
+        div[data-testid="stVideo"] video {{
+            border-radius: 24px !important;
+            display: block !important;
+        }}
+
         /* Hide default Streamlit footer noise */
         #MainMenu {{ visibility: hidden; }}
         footer {{ visibility: hidden; }}
@@ -767,6 +780,24 @@ def render_landing() -> None:
             st.rerun()
 
     st.markdown("<div style='height: 1.5rem;'></div>", unsafe_allow_html=True)
+
+    # Embedded 12s 60fps showcase video
+    if SHOWCASE_VIDEO.exists():
+        st.markdown(
+            "<p style='text-align:center; font-size:0.86rem; font-weight:600; "
+            "color:var(--lumo-muted); letter-spacing:0.06em; text-transform:uppercase; "
+            "margin-bottom:0.65rem;'>See Lumo in Action · 12s Walkthrough</p>",
+            unsafe_allow_html=True,
+        )
+        _, v_col, _ = st.columns([0.5, 9, 0.5])
+        with v_col:
+            st.video(
+                str(SHOWCASE_VIDEO),
+                autoplay=True,
+                loop=True,
+                muted=True,
+            )
+        st.markdown("<div style='height: 1.6rem;'></div>", unsafe_allow_html=True)
 
     # Metrics band
     m1, m2, m3, m4 = st.columns(4)
