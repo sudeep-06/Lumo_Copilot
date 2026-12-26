@@ -13,6 +13,11 @@
 
 **Lumo** is a customer-support agent that investigates orders on its own, grounds every policy reply in verifiable citations, and pauses before any refund so a human always has the final say.
 
+<p align="center">
+  <video src="docs/lumo_showcase.mp4" controls autoplay loop muted playsinline width="100%"></video>
+</p>
+<p align="center"><sub><a href="docs/lumo_showcase.mp4">Watch the 12-second showcase (1080p · 60fps)</a></sub></p>
+
 The interface uses a Framer Motion–inspired Apple/Meta design system: a dedicated landing page with a **How it works** walkthrough, smooth transitions, shimmer loading skeletons, zero layout shift (CLS), dark/light mode toggle, toast notifications, and clear inline form validation.
 
 ## Highlights
