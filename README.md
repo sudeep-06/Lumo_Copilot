@@ -9,6 +9,11 @@
 [![LangGraph](https://img.shields.io/badge/Orchestration-LangGraph-1C3C3C)](https://github.com/langchain-ai/langgraph)
 [![License](https://img.shields.io/badge/License-MIT-green)](LICENSE)
 
+
+
+https://github.com/user-attachments/assets/1e6e317b-2966-4ff3-ab84-be00f0b213c2
+
+
 </div>
 
 **Lumo** is a customer-support agent that investigates orders on its own, grounds every policy reply in verifiable citations, and pauses before any refund so a human always has the final say.
