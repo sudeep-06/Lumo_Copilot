@@ -80,7 +80,7 @@ def load_demo_tickets() -> list[dict]:
 def init_state() -> None:
     defaults = {
         "page": "landing",             # landing | app
-        "theme": "dark",               # dark | light
+        "theme": "light",              # light (White + Electric Blue default) | dark
         "active_tab": "Support Chat",  # Support Chat | Staff Queue | Settings | About
         "thread_id": f"ui-{uuid.uuid4().hex[:8]}",
         "messages": [],
@@ -110,45 +110,55 @@ def new_thread() -> None:
 # ------------------------------------------------------------- theme & css ---
 
 def inject_theme_css(theme: str) -> None:
-    if theme == "dark":
+    if theme == "light":
         t = {
-            "bg": "#09090B",
-            "bg_radial": "radial-gradient(1200px 560px at 50% -12%, rgba(99,102,241,0.22), transparent 62%), radial-gradient(800px 420px at 85% 20%, rgba(56,189,248,0.10), transparent 55%)",
-            "surface": "rgba(255,255,255,0.035)",
-            "surface_solid": "#121216",
-            "surface_hover": "rgba(255,255,255,0.065)",
-            "border": "rgba(255,255,255,0.09)",
-            "border_strong": "rgba(99,102,241,0.45)",
-            "text": "#F4F4F5",
-            "muted": "#A1A1AA",
-            "accent": "#6366F1",
-            "accent_2": "#38BDF8",
+            "bg": "#F4F7FC",
+            "bg_radial": "radial-gradient(1200px 580px at 50% -14%, rgba(8,102,255,0.14), transparent 60%), radial-gradient(900px 440px at 90% 18%, rgba(0,149,246,0.10), transparent 55%)",
+            "surface": "rgba(255,255,255,0.92)",
+            "surface_solid": "#FFFFFF",
+            "surface_hover": "#F8FAFF",
+            "input_bg": "#FFFFFF",
+            "btn_sec_bg": "#FFFFFF",
+            "btn_sec_text": "#0F172A",
+            "border": "#DCE4F0",
+            "border_strong": "rgba(8,102,255,0.45)",
+            "text": "#0F172A",
+            "muted": "#475569",
+            "accent": "#0866FF",
+            "accent_2": "#00A3FF",
             "accent_text": "#FFFFFF",
-            "pill_bg": "rgba(99,102,241,0.14)",
-            "pill_text": "#C7D2FE",
-            "skel_a": "rgba(255,255,255,0.05)",
-            "skel_b": "rgba(255,255,255,0.12)",
-            "shadow": "0 20px 60px rgba(0,0,0,0.45)",
+            "pill_bg": "#EBF3FF",
+            "pill_text": "#0866FF",
+            "code_bg": "#EFF4FF",
+            "code_text": "#0753D1",
+            "skel_a": "#E9EEF6",
+            "skel_b": "#F4F7FC",
+            "shadow": "0 18px 48px rgba(8, 30, 80, 0.08)",
         }
     else:
         t = {
-            "bg": "#F5F5F7",
-            "bg_radial": "radial-gradient(1200px 560px at 50% -12%, rgba(0,113,227,0.12), transparent 62%), radial-gradient(800px 420px at 85% 20%, rgba(99,102,241,0.08), transparent 55%)",
-            "surface": "rgba(255,255,255,0.82)",
-            "surface_solid": "#FFFFFF",
-            "surface_hover": "rgba(255,255,255,0.96)",
-            "border": "rgba(15,23,42,0.08)",
-            "border_strong": "rgba(0,113,227,0.38)",
-            "text": "#0F172A",
-            "muted": "#475569",
-            "accent": "#0071E3",
-            "accent_2": "#6366F1",
+            "bg": "#0A0E17",
+            "bg_radial": "radial-gradient(1200px 560px at 50% -12%, rgba(8,102,255,0.22), transparent 62%), radial-gradient(800px 420px at 85% 20%, rgba(0,163,255,0.12), transparent 55%)",
+            "surface": "rgba(18,24,38,0.82)",
+            "surface_solid": "#111827",
+            "surface_hover": "rgba(28,38,60,0.92)",
+            "input_bg": "#151D2E",
+            "btn_sec_bg": "#182235",
+            "btn_sec_text": "#F1F5F9",
+            "border": "rgba(148,163,184,0.18)",
+            "border_strong": "rgba(56,189,248,0.45)",
+            "text": "#F8FAFC",
+            "muted": "#94A3B8",
+            "accent": "#0866FF",
+            "accent_2": "#38BDF8",
             "accent_text": "#FFFFFF",
-            "pill_bg": "rgba(0,113,227,0.09)",
-            "pill_text": "#005BB5",
-            "skel_a": "rgba(15,23,42,0.05)",
-            "skel_b": "rgba(15,23,42,0.11)",
-            "shadow": "0 18px 46px rgba(15,23,42,0.08)",
+            "pill_bg": "rgba(8,102,255,0.18)",
+            "pill_text": "#93C5FD",
+            "code_bg": "rgba(8,102,255,0.16)",
+            "code_text": "#93C5FD",
+            "skel_a": "rgba(255,255,255,0.05)",
+            "skel_b": "rgba(255,255,255,0.12)",
+            "shadow": "0 20px 60px rgba(0,0,0,0.45)",
         }
 
     st.markdown(
@@ -170,6 +180,11 @@ def inject_theme_css(theme: str) -> None:
             --lumo-accent-text: {t['accent_text']};
             --lumo-pill-bg: {t['pill_bg']};
             --lumo-pill-text: {t['pill_text']};
+            --lumo-input-bg: {t['input_bg']};
+            --lumo-btn-sec-bg: {t['btn_sec_bg']};
+            --lumo-btn-sec-text: {t['btn_sec_text']};
+            --lumo-code-bg: {t['code_bg']};
+            --lumo-code-text: {t['code_text']};
             --lumo-shadow: {t['shadow']};
         }}
 
@@ -479,11 +494,13 @@ def inject_theme_css(theme: str) -> None:
             color: var(--lumo-accent);
         }}
 
-        /* Smooth spring-physics buttons & inputs across ALL pages */
+        /* Smooth spring-physics buttons & inputs across ALL pages (explicit contrast!) */
         div.stButton > button,
         div.stDownloadButton > button,
         div.stFormSubmitButton > button {{
             border-radius: 999px !important;
+            background: var(--lumo-btn-sec-bg) !important;
+            color: var(--lumo-btn-sec-text) !important;
             border: 1px solid var(--lumo-border) !important;
             font-weight: 600 !important;
             padding: 0.56rem 1.3rem !important;
@@ -495,12 +512,18 @@ def inject_theme_css(theme: str) -> None:
                         background 0.22s ease !important;
         }}
 
+        div.stButton > button p,
+        div.stDownloadButton > button p,
+        div.stFormSubmitButton > button p {{
+            color: var(--lumo-btn-sec-text) !important;
+        }}
+
         div.stButton > button:hover,
         div.stDownloadButton > button:hover,
         div.stFormSubmitButton > button:hover {{
             transform: translate3d(0, -2px, 0) scale(1.012);
-            border-color: var(--lumo-border-strong) !important;
-            box-shadow: 0 10px 24px rgba(0, 0, 0, 0.18);
+            border-color: var(--lumo-accent) !important;
+            box-shadow: 0 10px 24px rgba(8, 102, 255, 0.14);
         }}
 
         div.stButton > button:active,
@@ -514,21 +537,131 @@ def inject_theme_css(theme: str) -> None:
             background: linear-gradient(135deg, var(--lumo-accent), var(--lumo-accent-2)) !important;
             color: var(--lumo-accent-text) !important;
             border: none !important;
-            box-shadow: 0 12px 30px rgba(99, 102, 241, 0.35) !important;
+            box-shadow: 0 12px 28px rgba(8, 102, 255, 0.30) !important;
+        }}
+
+        div.stButton > button[kind="primary"] p,
+        div.stFormSubmitButton > button[kind="primary"] p {{
+            color: var(--lumo-accent-text) !important;
         }}
 
         div.stButton > button[kind="primary"]:hover,
         div.stFormSubmitButton > button[kind="primary"]:hover {{
-            box-shadow: 0 16px 36px rgba(99, 102, 241, 0.48) !important;
+            box-shadow: 0 16px 34px rgba(8, 102, 255, 0.42) !important;
         }}
 
-        /* Smooth hover & focus polish on sidebar nav, expanders, inputs, chat */
-        div[data-testid="stExpander"] {{
+        /* Explicit high-contrast overrides for Streamlit native widgets */
+        h1, h2, h3, h4, h5, h6, p, li, label, span,
+        section[data-testid="stSidebar"] p,
+        section[data-testid="stSidebar"] label,
+        section[data-testid="stSidebar"] span,
+        div[data-testid="stCaptionContainer"],
+        div[data-testid="stCaptionContainer"] p {{
+            color: var(--lumo-text) !important;
+        }}
+
+        div[data-testid="stCaptionContainer"] p {{
+            color: var(--lumo-muted) !important;
+        }}
+
+        /* Sidebar radio labels & selected pill */
+        section[data-testid="stSidebar"] div[data-testid="stRadio"] label {{
+            color: var(--lumo-text) !important;
+            background: transparent;
+            padding: 8px 12px !important;
+            border-radius: 12px !important;
+            margin-bottom: 2px !important;
+            transition: background 0.2s ease, transform 0.2s cubic-bezier(0.22, 1, 0.36, 1) !important;
+        }}
+        section[data-testid="stSidebar"] div[data-testid="stRadio"] label p {{
+            color: var(--lumo-text) !important;
+            font-weight: 500 !important;
+        }}
+        section[data-testid="stSidebar"] div[data-testid="stRadio"] label:hover {{
+            background: var(--lumo-pill-bg) !important;
+            transform: translate3d(3px, 0, 0);
+        }}
+
+        /* Selectbox & text inputs */
+        div[data-baseweb="select"] > div,
+        div[data-baseweb="input"] > div,
+        div[data-baseweb="base-input"] {{
+            background-color: var(--lumo-input-bg) !important;
+            color: var(--lumo-text) !important;
+            border: 1px solid var(--lumo-border) !important;
+            border-radius: 12px !important;
+        }}
+        div[data-baseweb="select"] span,
+        div[data-baseweb="select"] input,
+        div[data-baseweb="input"] input,
+        div[data-baseweb="input"] textarea {{
+            color: var(--lumo-text) !important;
+            -webkit-text-fill-color: var(--lumo-text) !important;
+        }}
+        div[data-baseweb="select"] svg {{
+            fill: var(--lumo-muted) !important;
+        }}
+        ul[data-baseweb="menu"] {{
+            background-color: var(--lumo-surface-solid) !important;
+            border: 1px solid var(--lumo-border) !important;
+        }}
+        ul[data-baseweb="menu"] li {{
+            color: var(--lumo-text) !important;
+        }}
+        ul[data-baseweb="menu"] li:hover {{
+            background-color: var(--lumo-pill-bg) !important;
+        }}
+
+        /* Chat input & sticky bottom bar */
+        div[data-testid="stBottom"],
+        div[data-testid="stBottom"] > div,
+        div[data-testid="stChatInput"] {{
+            background: var(--lumo-bg) !important;
+        }}
+        div[data-testid="stChatInput"] > div {{
+            background: var(--lumo-input-bg) !important;
+            border: 1px solid var(--lumo-border) !important;
+            border-radius: 16px !important;
+            box-shadow: var(--lumo-shadow) !important;
+        }}
+        div[data-testid="stChatInput"] textarea {{
+            color: var(--lumo-text) !important;
+            -webkit-text-fill-color: var(--lumo-text) !important;
+        }}
+        div[data-testid="stChatInput"] button {{
+            background: var(--lumo-accent) !important;
+            color: #FFFFFF !important;
+            border-radius: 12px !important;
+        }}
+
+        /* Inline code pills */
+        code {{
+            background: var(--lumo-code-bg) !important;
+            color: var(--lumo-code-text) !important;
+            padding: 2px 6px !important;
+            border-radius: 6px !important;
+            font-size: 0.84em !important;
+        }}
+
+        /* Expanders */
+        div[data-testid="stExpander"],
+        div[data-testid="stExpander"] details,
+        div[data-testid="stExpander"] summary {{
             border-radius: 16px !important;
             border: 1px solid var(--lumo-border) !important;
-            background: var(--lumo-surface) !important;
-            backdrop-filter: blur(14px);
+            background: var(--lumo-surface-solid) !important;
+            color: var(--lumo-text) !important;
             transition: border-color 0.25s ease, transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+        }}
+        div[data-testid="stExpander"] details {{
+            border: none !important;
+        }}
+        div[data-testid="stExpander"] summary p {{
+            color: var(--lumo-text) !important;
+            font-weight: 600 !important;
+        }}
+        div[data-testid="stExpander"] summary svg {{
+            fill: var(--lumo-text) !important;
         }}
         div[data-testid="stExpander"]:hover {{
             border-color: var(--lumo-border-strong) !important;
@@ -536,17 +669,17 @@ def inject_theme_css(theme: str) -> None:
 
         div[data-testid="stChatMessage"] {{
             animation: lumoSlideIn 0.38s cubic-bezier(0.22, 1, 0.36, 1) both;
+            background: var(--lumo-surface-solid) !important;
+            border: 1px solid var(--lumo-border) !important;
             border-radius: 18px !important;
+            padding: 1rem 1.15rem !important;
         }}
 
-        div[data-testid="stRadio"] label {{
-            padding: 6px 10px !important;
-            border-radius: 12px !important;
-            transition: background 0.2s ease, transform 0.2s cubic-bezier(0.22, 1, 0.36, 1) !important;
-        }}
-        div[data-testid="stRadio"] label:hover {{
-            background: var(--lumo-surface-hover) !important;
-            transform: translate3d(3px, 0, 0);
+        div[data-testid="stForm"] {{
+            background: var(--lumo-surface-solid) !important;
+            border: 1px solid var(--lumo-border) !important;
+            border-radius: 20px !important;
+            padding: 1.35rem !important;
         }}
 
         /* Hide default Streamlit footer noise */
