@@ -1,0 +1,9 @@
+order_id,customer_id,customer_name,item,amount,status,carrier,tracking_number,last_scan
+ORD-5001,CUST-1001,Alice Nguyen,Wireless Headphones,129.99,lost,UPS,1Z999AA10123456784,Lost in transit - reported by carrier
+ORD-5002,CUST-1002,Bob Martinez,Mechanical Keyboard,89.00,delivered,FedEx,7712 3456 7890,Delivered - left at front door
+ORD-5003,CUST-1003,Carla Singh,USB-C Cable (2-pack),15.50,in_transit,USPS,9400 1000 0000 0000 0000 00,In transit - arriving in 2 days
+ORD-5004,CUST-1004,David Okoye,Noise-Cancelling Earbuds,199.99,delivered,UPS,1Z999AA10987654321,Delivered - signed by D. Okoye
+ORD-5005,CUST-1005,Emma Larsson,Standing Desk,349.00,processing,,,Preparing for shipment
+ORD-6001,CUST-1001,Alice Nguyen,Smart Lamp Pro,74.50,lost,FedEx,7788 1122 3344,No tracking scan for 14 days
+ORD-6002,CUST-1002,Bob Martinez,Webcam 4K,119.00,in_transit,UPS,1Z999AA10555666777,In transit - regional hub
+ORD-6003,CUST-1003,Carla Singh,Laptop Stand,49.00,delivered,USPS,9400 1000 0000 0000 0000 88,Delivered - mailbox

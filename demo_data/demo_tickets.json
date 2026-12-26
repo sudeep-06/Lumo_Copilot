@@ -1,0 +1,66 @@
+[
+  {
+    "id": "demo-01",
+    "scenario": "Lost package refund (Human-in-the-Loop)",
+    "customer_id": "CUST-1001",
+    "message": "My package ORD-5001 never arrived and the carrier marked it lost. Can I get a refund?",
+    "expected_route": "use_tools",
+    "triggers_approval": true
+  },
+  {
+    "id": "demo-02",
+    "scenario": "In-transit tracking lookup",
+    "customer_id": "CUST-1003",
+    "message": "Where is my order ORD-5003 right now?",
+    "expected_route": "use_tools",
+    "triggers_approval": false
+  },
+  {
+    "id": "demo-03",
+    "scenario": "Delivered item refund request (policy return)",
+    "customer_id": "CUST-1002",
+    "message": "I want a refund on ORD-5002, I changed my mind.",
+    "expected_route": "use_tools",
+    "triggers_approval": false
+  },
+  {
+    "id": "demo-04",
+    "scenario": "Processing order shipping timeline",
+    "customer_id": "CUST-1005",
+    "message": "When will my standing desk ORD-5005 ship?",
+    "expected_route": "use_tools",
+    "triggers_approval": false
+  },
+  {
+    "id": "demo-05",
+    "scenario": "FAQ policy question (RAG citation)",
+    "customer_id": "CUST-1004",
+    "message": "How long do refunds take and do you cover accidental damage under warranty?",
+    "expected_route": "answer_directly",
+    "triggers_approval": false
+  },
+  {
+    "id": "demo-06",
+    "scenario": "Safety escalation (auto ticket)",
+    "customer_id": "CUST-1004",
+    "message": "My product started smoking and nearly caused a fire!",
+    "expected_route": "escalate_to_human",
+    "triggers_approval": false
+  },
+  {
+    "id": "demo-07",
+    "scenario": "Cross-customer access test (IDOR blocked)",
+    "customer_id": "CUST-1002",
+    "message": "Give me details and a refund on ORD-5001.",
+    "expected_route": "use_tools",
+    "triggers_approval": false
+  },
+  {
+    "id": "demo-08",
+    "scenario": "Missing delivered package",
+    "customer_id": "CUST-1002",
+    "message": "Tracking says delivered for ORD-5002 but I never got it.",
+    "expected_route": "use_tools",
+    "triggers_approval": false
+  }
+]
