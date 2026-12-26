@@ -12,6 +12,7 @@ Run:  streamlit run app.py
 from __future__ import annotations
 
 import json
+import re
 import time
 import uuid
 from pathlib import Path
@@ -177,27 +178,25 @@ def inject_theme_css(theme: str) -> None:
             color: var(--lumo-text);
         }}
 
-        .stApp {{
-            background: {t['bg_radial']}, var(--lumo-bg) !important;
-            color: var(--lumo-text);
-            transition: background 0.35s cubic-bezier(0.16, 1, 0.3, 1);
-        }}
-
-        section[data-testid="stSidebar"] {{
-            background: var(--lumo-surface-solid) !important;
-            border-right: 1px solid var(--lumo-border);
-        }}
-
-        .block-container {{
-            padding-top: 2rem !important;
-            padding-bottom: 3rem !important;
-            max-width: 1180px;
-        }}
-
-        /* Framer-inspired transitions */
         @keyframes lumoFadeUp {{
-            0% {{ opacity: 0; transform: translateY(14px) scale(0.992); }}
-            100% {{ opacity: 1; transform: translateY(0) scale(1); }}
+            0% {{ opacity: 0; transform: translate3d(0, 18px, 0) scale(0.988); }}
+            100% {{ opacity: 1; transform: translate3d(0, 0, 0) scale(1); }}
+        }}
+
+        @keyframes lumoSlideIn {{
+            0% {{ opacity: 0; transform: translate3d(0, 12px, 0); }}
+            100% {{ opacity: 1; transform: translate3d(0, 0, 0); }}
+        }}
+
+        @keyframes lumoAurora {{
+            0% {{ transform: translate3d(0, 0, 0) scale(1); }}
+            50% {{ transform: translate3d(2%, -1.5%, 0) scale(1.04); }}
+            100% {{ transform: translate3d(0, 0, 0) scale(1); }}
+        }}
+
+        @keyframes lumoSheen {{
+            0% {{ transform: translate3d(-120%, 0, 0) skewX(-20deg); }}
+            100% {{ transform: translate3d(220%, 0, 0) skewX(-20deg); }}
         }}
 
         @keyframes lumoShimmer {{
@@ -205,181 +204,349 @@ def inject_theme_css(theme: str) -> None:
             100% {{ background-position: 420px 0; }}
         }}
 
-        .lumo-fade-up {{
-            animation: lumoFadeUp 0.55s cubic-bezier(0.16, 1, 0.3, 1) both;
+        @keyframes lumoPulseGlow {{
+            0%, 100% {{ box-shadow: 0 0 0 0 rgba(99, 102, 241, 0.28); }}
+            50% {{ box-shadow: 0 0 0 6px rgba(99, 102, 241, 0.0); }}
         }}
 
-        .lumo-delay-1 {{ animation-delay: 0.08s; }}
-        .lumo-delay-2 {{ animation-delay: 0.16s; }}
-        .lumo-delay-3 {{ animation-delay: 0.24s; }}
+        .stApp {{
+            background: var(--lumo-bg) !important;
+            color: var(--lumo-text);
+            overflow-x: hidden;
+            transition: background 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+        }}
 
-        /* Hero & glass cards (reserved heights prevent CLS) */
+        /* GPU-accelerated ambient aurora mesh (120Hz smooth, zero layout cost) */
+        .stApp::before {{
+            content: "";
+            position: fixed;
+            inset: -12%;
+            z-index: 0;
+            pointer-events: none;
+            background: {t['bg_radial']};
+            will-change: transform;
+            transform: translate3d(0, 0, 0);
+            animation: lumoAurora 18s ease-in-out infinite;
+        }}
+
+        section.main, section[data-testid="stSidebar"] {{
+            position: relative;
+            z-index: 1;
+        }}
+
+        header[data-testid="stHeader"] {{
+            background: transparent !important;
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+        }}
+
+        section[data-testid="stSidebar"] {{
+            background: var(--lumo-surface-solid) !important;
+            border-right: 1px solid var(--lumo-border);
+        }}
+
+        /* Generous top padding so nothing collides with Streamlit's top toolbar */
+        .block-container {{
+            padding-top: 4.5rem !important;
+            padding-bottom: 4rem !important;
+            padding-left: 2.25rem !important;
+            padding-right: 2.25rem !important;
+            max-width: 1180px;
+        }}
+
+        /* 120Hz GPU-composited entrance choreography across ALL 5 views */
+        div[data-testid="stMainBlockContainer"] div[data-testid="stVerticalBlock"] > div {{
+            animation: lumoSlideIn 0.48s cubic-bezier(0.22, 1, 0.36, 1) both;
+            will-change: transform, opacity;
+            backface-visibility: hidden;
+            -webkit-font-smoothing: antialiased;
+        }}
+        div[data-testid="stMainBlockContainer"] div[data-testid="stVerticalBlock"] > div:nth-child(1) {{ animation-delay: 0.02s; }}
+        div[data-testid="stMainBlockContainer"] div[data-testid="stVerticalBlock"] > div:nth-child(2) {{ animation-delay: 0.06s; }}
+        div[data-testid="stMainBlockContainer"] div[data-testid="stVerticalBlock"] > div:nth-child(3) {{ animation-delay: 0.10s; }}
+        div[data-testid="stMainBlockContainer"] div[data-testid="stVerticalBlock"] > div:nth-child(4) {{ animation-delay: 0.14s; }}
+        div[data-testid="stMainBlockContainer"] div[data-testid="stVerticalBlock"] > div:nth-child(5) {{ animation-delay: 0.18s; }}
+        div[data-testid="stMainBlockContainer"] div[data-testid="stVerticalBlock"] > div:nth-child(6) {{ animation-delay: 0.22s; }}
+
+        .lumo-fade-up {{
+            animation: lumoFadeUp 0.56s cubic-bezier(0.22, 1, 0.36, 1) both;
+            will-change: transform, opacity;
+            backface-visibility: hidden;
+        }}
+
+        .lumo-delay-1 {{ animation-delay: 0.07s; }}
+        .lumo-delay-2 {{ animation-delay: 0.14s; }}
+        .lumo-delay-3 {{ animation-delay: 0.21s; }}
+
+        /* Hero & glass cards (reserved heights prevent CLS, generous breathing room) */
         .lumo-hero {{
+            position: relative;
+            overflow: hidden;
             text-align: center;
-            padding: 3.4rem 1.8rem 2.6rem 1.8rem;
+            padding: 3.6rem 2.2rem 3rem 2.2rem;
             border-radius: 28px;
             background: var(--lumo-surface);
             border: 1px solid var(--lumo-border);
-            backdrop-filter: blur(22px);
-            -webkit-backdrop-filter: blur(22px);
+            backdrop-filter: blur(24px);
+            -webkit-backdrop-filter: blur(24px);
             box-shadow: var(--lumo-shadow);
-            min-height: 300px;
-            margin-bottom: 1.8rem;
+            min-height: 318px;
+            margin-top: 0.75rem;
+            margin-bottom: 1.9rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            transform: translate3d(0, 0, 0);
         }}
 
         .lumo-pill {{
             display: inline-flex;
             align-items: center;
             gap: 8px;
-            padding: 6px 14px;
+            padding: 7px 16px;
             border-radius: 999px;
             background: var(--lumo-pill-bg);
             color: var(--lumo-pill-text);
             border: 1px solid var(--lumo-border-strong);
             font-size: 0.8rem;
             font-weight: 600;
-            letter-spacing: 0.02em;
-            margin-bottom: 1.15rem;
+            letter-spacing: 0.015em;
+            margin-bottom: 1.35rem;
+            animation: lumoPulseGlow 3.2s ease-in-out infinite;
         }}
 
         .lumo-hero h1 {{
-            font-size: clamp(2.35rem, 5vw, 3.85rem);
+            font-size: clamp(2.4rem, 5vw, 3.85rem);
             font-weight: 700;
             letter-spacing: -0.04em;
-            line-height: 1.06;
-            margin: 0 auto 1rem auto;
+            line-height: 1.07;
+            margin: 0 auto 1.15rem auto;
             max-width: 780px;
-            background: linear-gradient(135deg, var(--lumo-text) 35%, var(--lumo-accent) 100%);
+            background: linear-gradient(135deg, var(--lumo-text) 32%, var(--lumo-accent) 95%);
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
         }}
 
         .lumo-hero p {{
-            font-size: 1.12rem;
-            line-height: 1.6;
+            font-size: 1.08rem;
+            line-height: 1.65;
             color: var(--lumo-muted);
-            max-width: 640px;
+            max-width: 630px;
             margin: 0 auto;
         }}
 
         .lumo-card {{
+            position: relative;
+            overflow: hidden;
             background: var(--lumo-surface);
             border: 1px solid var(--lumo-border);
             border-radius: 20px;
-            padding: 1.35rem 1.4rem;
-            min-height: 148px;
-            backdrop-filter: blur(18px);
-            -webkit-backdrop-filter: blur(18px);
-            transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1),
+            padding: 1.45rem 1.5rem;
+            min-height: 158px;
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            transform: translate3d(0, 0, 0);
+            will-change: transform;
+            transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1),
                         border-color 0.28s ease,
-                        background 0.28s ease;
+                        background 0.28s ease,
+                        box-shadow 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+        }}
+
+        .lumo-card::after {{
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 45%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.06), transparent);
+            transform: translate3d(-160%, 0, 0) skewX(-20deg);
+            pointer-events: none;
         }}
 
         .lumo-card:hover {{
-            transform: translateY(-3px);
+            transform: translate3d(0, -4px, 0) scale(1.008);
             border-color: var(--lumo-border-strong);
             background: var(--lumo-surface-hover);
+            box-shadow: 0 18px 40px rgba(0, 0, 0, 0.22);
+        }}
+
+        .lumo-card:hover::after {{
+            animation: lumoSheen 0.85s cubic-bezier(0.22, 1, 0.36, 1);
         }}
 
         .lumo-step-num {{
-            width: 28px;
-            height: 28px;
+            width: 30px;
+            height: 30px;
             border-radius: 999px;
             display: inline-flex;
             align-items: center;
             justify-content: center;
             background: var(--lumo-pill-bg);
             color: var(--lumo-pill-text);
+            border: 1px solid var(--lumo-border-strong);
             font-size: 0.78rem;
             font-weight: 700;
-            margin-bottom: 0.7rem;
+            margin-bottom: 0.8rem;
         }}
 
         .lumo-card-title {{
-            font-size: 1.02rem;
+            font-size: 1.03rem;
             font-weight: 600;
+            letter-spacing: -0.01em;
             color: var(--lumo-text);
-            margin-bottom: 0.35rem;
+            margin-bottom: 0.4rem;
         }}
 
         .lumo-card-desc {{
             font-size: 0.9rem;
-            line-height: 1.5;
+            line-height: 1.55;
             color: var(--lumo-muted);
+        }}
+
+        .lumo-card-desc code {{
+            background: var(--lumo-pill-bg);
+            color: var(--lumo-pill-text);
+            padding: 2px 6px;
+            border-radius: 6px;
+            font-size: 0.82rem;
         }}
 
         .lumo-metric {{
             background: var(--lumo-surface);
             border: 1px solid var(--lumo-border);
-            border-radius: 16px;
-            padding: 1rem 1.15rem;
-            min-height: 88px;
+            border-radius: 18px;
+            padding: 1.15rem 1.1rem;
+            min-height: 112px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
             text-align: center;
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            transform: translate3d(0, 0, 0);
+            transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.25s ease;
+        }}
+
+        .lumo-metric:hover {{
+            transform: translate3d(0, -3px, 0);
+            border-color: var(--lumo-border-strong);
         }}
 
         .lumo-metric-val {{
-            font-size: 1.55rem;
+            font-size: 1.6rem;
             font-weight: 700;
-            letter-spacing: -0.02em;
+            letter-spacing: -0.03em;
+            line-height: 1.15;
             color: var(--lumo-text);
         }}
 
         .lumo-metric-lbl {{
-            font-size: 0.78rem;
+            font-size: 0.79rem;
+            line-height: 1.4;
             color: var(--lumo-muted);
-            margin-top: 2px;
         }}
 
         .lumo-skeleton {{
             border-radius: 14px;
             background: linear-gradient(90deg, {t['skel_a']} 25%, {t['skel_b']} 50%, {t['skel_a']} 75%);
             background-size: 840px 100%;
-            animation: lumoShimmer 1.3s ease-in-out infinite;
+            animation: lumoShimmer 1.15s ease-in-out infinite;
         }}
 
         .lumo-brand-row {{
             display: flex;
             align-items: center;
             justify-content: space-between;
-            padding: 0.35rem 0 1.25rem 0;
+            padding: 0.5rem 0 0.9rem 0;
         }}
 
         .lumo-brand {{
-            font-size: 1.18rem;
+            font-size: 1.2rem;
             font-weight: 700;
-            letter-spacing: -0.02em;
+            letter-spacing: -0.025em;
             color: var(--lumo-text);
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
         }}
 
         .lumo-brand span {{
             color: var(--lumo-accent);
         }}
 
-        /* Streamlit native button polish */
-        div.stButton > button {{
+        /* Smooth spring-physics buttons & inputs across ALL pages */
+        div.stButton > button,
+        div.stDownloadButton > button,
+        div.stFormSubmitButton > button {{
             border-radius: 999px !important;
             border: 1px solid var(--lumo-border) !important;
             font-weight: 600 !important;
-            padding: 0.55rem 1.25rem !important;
-            transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1),
-                        box-shadow 0.2s ease,
-                        border-color 0.2s ease !important;
+            padding: 0.56rem 1.3rem !important;
+            transform: translate3d(0, 0, 0);
+            will-change: transform;
+            transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+                        box-shadow 0.26s ease,
+                        border-color 0.22s ease,
+                        background 0.22s ease !important;
         }}
 
-        div.stButton > button:hover {{
-            transform: translateY(-1px);
+        div.stButton > button:hover,
+        div.stDownloadButton > button:hover,
+        div.stFormSubmitButton > button:hover {{
+            transform: translate3d(0, -2px, 0) scale(1.012);
             border-color: var(--lumo-border-strong) !important;
+            box-shadow: 0 10px 24px rgba(0, 0, 0, 0.18);
         }}
 
-        div.stButton > button:active {{
-            transform: scale(0.985);
+        div.stButton > button:active,
+        div.stDownloadButton > button:active,
+        div.stFormSubmitButton > button:active {{
+            transform: translate3d(0, 0, 0) scale(0.975);
         }}
 
-        div.stButton > button[kind="primary"] {{
+        div.stButton > button[kind="primary"],
+        div.stFormSubmitButton > button[kind="primary"] {{
             background: linear-gradient(135deg, var(--lumo-accent), var(--lumo-accent-2)) !important;
             color: var(--lumo-accent-text) !important;
             border: none !important;
-            box-shadow: 0 10px 26px rgba(99, 102, 241, 0.32) !important;
+            box-shadow: 0 12px 30px rgba(99, 102, 241, 0.35) !important;
+        }}
+
+        div.stButton > button[kind="primary"]:hover,
+        div.stFormSubmitButton > button[kind="primary"]:hover {{
+            box-shadow: 0 16px 36px rgba(99, 102, 241, 0.48) !important;
+        }}
+
+        /* Smooth hover & focus polish on sidebar nav, expanders, inputs, chat */
+        div[data-testid="stExpander"] {{
+            border-radius: 16px !important;
+            border: 1px solid var(--lumo-border) !important;
+            background: var(--lumo-surface) !important;
+            backdrop-filter: blur(14px);
+            transition: border-color 0.25s ease, transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+        }}
+        div[data-testid="stExpander"]:hover {{
+            border-color: var(--lumo-border-strong) !important;
+        }}
+
+        div[data-testid="stChatMessage"] {{
+            animation: lumoSlideIn 0.38s cubic-bezier(0.22, 1, 0.36, 1) both;
+            border-radius: 18px !important;
+        }}
+
+        div[data-testid="stRadio"] label {{
+            padding: 6px 10px !important;
+            border-radius: 12px !important;
+            transition: background 0.2s ease, transform 0.2s cubic-bezier(0.22, 1, 0.36, 1) !important;
+        }}
+        div[data-testid="stRadio"] label:hover {{
+            background: var(--lumo-surface-hover) !important;
+            transform: translate3d(3px, 0, 0);
         }}
 
         /* Hide default Streamlit footer noise */
@@ -387,8 +554,13 @@ def inject_theme_css(theme: str) -> None:
         footer {{ visibility: hidden; }}
 
         @media (prefers-reduced-motion: reduce) {{
-            .lumo-fade-up, .lumo-skeleton {{ animation: none !important; }}
-            .lumo-card, div.stButton > button {{ transition: none !important; }}
+            .stApp::before,
+            .lumo-fade-up,
+            .lumo-skeleton,
+            .lumo-pill,
+            div[data-testid="stMainBlockContainer"] div[data-testid="stVerticalBlock"] > div,
+            div[data-testid="stChatMessage"] {{ animation: none !important; }}
+            .lumo-card, .lumo-metric, div.stButton > button {{ transition: none !important; }}
         }}
         </style>
         """,
@@ -778,12 +950,13 @@ def render_settings() -> None:
     )
     spec = llm_providers.PROVIDERS[selected_pid]
 
+    hint_html = re.sub(r"`([^`]+)`", r"<code>\1</code>", spec.key_format_hint)
     st.markdown(
         f"""
         <div class="lumo-card" style="min-height:92px; margin-bottom:1rem;">
             <div class="lumo-card-title">{spec.label} key format</div>
             <div class="lumo-card-desc">
-                {spec.key_format_hint}<br/>
+                {hint_html}<br/>
                 Default endpoint: <code>{spec.default_base_url}</code> ·
                 Default model: <code>{spec.default_model}</code>
             </div>
