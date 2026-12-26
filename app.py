@@ -11,6 +11,7 @@ Run:  streamlit run app.py
 """
 from __future__ import annotations
 
+import base64
 import json
 import re
 import time
@@ -65,6 +66,13 @@ def orders_for(customer_id: str) -> list[dict]:
             (customer_id,),
         ).fetchall()
     return [dict(r) for r in rows]
+
+
+@st.cache_data
+def get_showcase_video_b64() -> str:
+    if SHOWCASE_VIDEO.exists():
+        return base64.b64encode(SHOWCASE_VIDEO.read_bytes()).decode("ascii")
+    return ""
 
 
 def load_demo_tickets() -> list[dict]:
@@ -781,8 +789,9 @@ def render_landing() -> None:
 
     st.markdown("<div style='height: 1.5rem;'></div>", unsafe_allow_html=True)
 
-    # Embedded 12s 60fps showcase video
-    if SHOWCASE_VIDEO.exists():
+    # Embedded 12s 60fps showcase video (native HTML5 for guaranteed autoplay + loop)
+    video_b64 = get_showcase_video_b64()
+    if video_b64:
         st.markdown(
             "<p style='text-align:center; font-size:0.86rem; font-weight:600; "
             "color:var(--lumo-muted); letter-spacing:0.06em; text-transform:uppercase; "
@@ -791,11 +800,18 @@ def render_landing() -> None:
         )
         _, v_col, _ = st.columns([0.5, 9, 0.5])
         with v_col:
-            st.video(
-                str(SHOWCASE_VIDEO),
-                autoplay=True,
-                loop=True,
-                muted=True,
+            st.markdown(
+                f"""
+                <div style="border-radius:24px; overflow:hidden; border:1px solid var(--lumo-border);
+                            box-shadow:var(--lumo-shadow); background:var(--lumo-surface-solid);
+                            line-height:0;">
+                    <video autoplay muted loop playsinline preload="auto"
+                           style="width:100%; height:auto; display:block; border-radius:24px;">
+                        <source src="data:video/mp4;base64,{video_b64}" type="video/mp4" />
+                    </video>
+                </div>
+                """,
+                unsafe_allow_html=True,
             )
         st.markdown("<div style='height: 1.6rem;'></div>", unsafe_allow_html=True)
 
